@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title"><span class="eyebrow green">AGRIVATE</span><h1>Your orders</h1><p>Track your agricultural marketplace purchases.</p></div>
+{% if orders %}
+<div class="card table-wrap">
+<table class="table">
+<tr><th>Order</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr>
+{% for o in orders %}
+<tr>
+  <td>#{{ o.id }}</td>
+  <td>
+    {% for i in details[o.id] %}
+      {{ i.product_name }} × {{ i.quantity }}<br>
+    {% endfor %}
+  </td>
+  <td>₱{{ "%.2f"|format(o.total) }}</td>
+  <td>{{ o.status }}</td>
+  <td>{{ o.created_at }}</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+{% else %}
+<div class="card empty">
+  <p>You have no orders yet.</p>
+  <a class="btn" href="{{ url_for('shop') }}">Start shopping</a>
+</div>
+{% endif %}
+{% endblock %}

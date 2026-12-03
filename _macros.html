@@ -1,6 +1,0 @@
-{% macro password_field(autocomplete="current-password", minlength=None) %}
-<div class="password-field">
-  <input class="input" type="password" name="password" autocomplete="{{ autocomplete }}" autocapitalize="none" spellcheck="false"{% if minlength %} minlength="{{ minlength }}"{% endif %} required>
-  <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false">Show</button>
-</div>
-{% endmacro %}

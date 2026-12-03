@@ -1,9 +1,0 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="page-title"><span class="eyebrow green">AGRIVATE</span><h1>Notifications</h1><p>Your latest messages, orders, and marketplace updates.</p></div>
-<div class="card notification-list">
-{% if notifications %}
-  {% for n in notifications %}<a class="notification {{ 'unread' if not n.is_read else '' }}" href="{{ n.link }}"><div class="notification-icon">{{ '💬' if n.kind == 'message' else '🌱' if n.kind == 'listing' else '📦' }}</div><div><strong>{{ n.title }}</strong><p>{{ n.body }}</p><small>{{ n.created_at }}</small></div></a>{% endfor %}
-{% else %}<div class="empty"><div class="empty-icon">🔔</div><p>No notifications yet.</p></div>{% endif %}
-</div>
-{% endblock %}

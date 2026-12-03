@@ -93,6 +93,12 @@ Use any host that runs Python/Flask (Render, Railway, PythonAnywhere, a VPS).
   - `AGRIVATE_SECURE_COOKIES` = `1`
 - Attach a **persistent disk** for `agrivate.db` and the `uploads/` folder. Many free plans erase files on restart, which would delete accounts and photos.
 
+## Access Database
+
+``
+python -c "import sqlite3; c=sqlite3.connect('agrivate.db'); print(c.execute('select id,name,category,price,stock from products').fetchall())"
+``
+
 ## Troubleshooting
 
 - **"NO PUBLIC LINK: cloudflared is not installed"**: do step 2 of the setup, then reopen the terminal and start again.

@@ -1,0 +1,9 @@
+{
+  "name": "AGRIVATE - Agriculture Marketplace",
+  "short_name": "AGRIVATE",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f7f5",
+  "theme_color": "#0b7a3b",
+  "description": "Buy and sell crops, livestock, seeds, meat, and animal produce."
+}

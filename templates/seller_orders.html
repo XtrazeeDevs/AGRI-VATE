@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title"><span class="eyebrow green">ORDERS CENTER</span><h1>Orders</h1><p>Process your orders and mark items as on the way.</p></div>
+{% if seller_orders %}
+<div class="card table-wrap"><table class="table">
+<tr><th>Order</th><th>Buyer</th><th>Item</th><th>Qty</th><th>Total</th><th>Fulfillment</th><th>Status</th><th>Action</th></tr>
+{% for item in seller_orders %}
+<tr>
+  <td>#{{ item.order_id }}<br><small>{{ item.created_at }}</small></td>
+  <td>{{ item.buyer_name }}</td>
+  <td>{{ item.product_name }}</td><td>{{ item.quantity }}</td>
+  <td>₱{{ "%.2f"|format(item.price * item.quantity) }}</td>
+  <td>{{ item.fulfillment_method }}{% if item.fulfillment_method == "Delivery" %}<br><small>{{ item.delivery_address }}</small>{% else %}<br><small>Arrange in chat</small>{% endif %}</td>
+  <td><span class="status status-{{ item.status|lower|replace(' ', '-') }}">{{ item.status }}</span></td>
+  <td>
+    {% if item.status == 'Processing' %}
+    <form method="post" action="{{ url_for('update_seller_order_status', item_id=item.id) }}"><input type="hidden" name="status" value="On the way"><button class="btn">Mark as On the way</button></form>
+    {% elif item.status == 'On the way' %}
+    <form method="post" action="{{ url_for('update_seller_order_status', item_id=item.id) }}"><input type="hidden" name="status" value="Completed"><button class="btn light">Mark completed</button></form>
+    {% else %}<span class="muted">No action</span>{% endif %}
+  </td>
+</tr>
+{% endfor %}
+</table></div>
+{% else %}<div class="card empty"><p>No orders for your listings yet.</p><a class="btn" href="{{ url_for('sell') }}">Manage listings</a></div>{% endif %}
+{% endblock %}

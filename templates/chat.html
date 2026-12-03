@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title"><span class="eyebrow green">AGRIVATE MESSAGES</span><h1>Chat with {{ conversation.seller_name if conversation.buyer_id == user.id else conversation.buyer_name }}</h1><p>{% if conversation.product_name %}About: {{ conversation.product_name }}{% else %}Buyer and seller conversation{% endif %}</p></div>
+<div class="chat-card card">
+  <div class="chat-messages" id="chatMessages">
+    {% if messages %}
+      {% for m in messages %}
+        {% set mine = m.sender_id == user.id %}
+        {% if m.kind == 'order' and order_cards.get(m.id) %}
+          {% set oc = order_cards[m.id] %}
+          <div class="message-row {{ 'mine' if mine else 'theirs' }}">
+            <div class="order-card">
+              <div class="order-card-head"><span>🛒 Meetup order #{{ oc.order.id }}</span><em>{{ oc.order.status }}</em></div>
+              <p class="order-card-who">{% if oc.viewer_is_buyer %}You are buying:{% else %}{{ m.sender_name }} is buying:{% endif %}</p>
+              {% for i in oc["items"] %}
+              <div class="order-card-item">
+                <div class="order-card-photo">{% if i.photo %}<img src="{{ url_for('uploaded_file', filename=i.photo) }}" alt="{{ i.product_name }}">{% else %}<span>🌱</span>{% endif %}</div>
+                <div class="order-card-info">
+                  {% if i.product_id %}<a href="{{ url_for('product_detail', product_id=i.product_id) }}"><strong>{{ i.product_name }}</strong></a>{% else %}<strong>{{ i.product_name }}</strong>{% endif %}
+                  <small>{{ i.quantity }} × ₱{{ "%.2f"|format(i.price) }}</small>
+                  <small class="order-card-status">{{ i.status }}</small>
+                </div>
+                <strong class="order-card-line">₱{{ "%.2f"|format(i.price * i.quantity) }}</strong>
+              </div>
+              {% endfor %}
+              <div class="order-card-total">Total <strong>₱{{ "%.2f"|format(oc.subtotal) }}</strong></div>
+              <a class="order-card-link" href="{{ url_for('orders') if oc.viewer_is_buyer else url_for('seller_orders') }}">View order details</a>
+              <time>{{ m.created_at }}</time>
+            </div>
+          </div>
+        {% elif m.deleted_at %}
+          <div class="message-row {{ 'mine' if mine else 'theirs' }}"><div class="message unsent"><em>{{ 'You unsent a message' if mine else m.sender_name ~ ' unsent a message' }}</em></div></div>
+        {% else %}
+          <div class="message-row {{ 'mine' if mine else 'theirs' }}"><div class="message"><small>{{ m.sender_name }}</small><div>{{ m.body }}</div><time>{{ m.created_at }}</time>
+            {% if mine %}<form class="unsend-form" method="post" action="{{ url_for('unsend_message', conversation_id=conversation.id, message_id=m.id) }}" onsubmit="return confirm('Unsend this message? It will be removed for both of you.');"><button type="submit" class="unsend-btn">Unsend</button></form>{% endif %}
+          </div></div>
+        {% endif %}
+      {% endfor %}
+    {% else %}<div class="empty">No messages yet. Start the conversation.</div>{% endif %}
+  </div>
+  <div class="quick-replies" aria-label="Quick replies for the {{ role }}">
+    <span class="quick-label">Quick replies ({{ role }})</span>
+    <form method="post" class="quick-form">
+      {% for key, text in quick_replies %}<button class="quick-chip" type="submit" name="quick" value="{{ key }}">{{ text }}</button>{% endfor %}
+    </form>
+  </div>
+  <form class="chat-compose" method="post"><input class="input" id="chatInput" name="body" maxlength="1000" placeholder="Type a message..." required autocomplete="off"><button class="btn" type="submit">Send</button></form>
+</div>
+<script>
+(function(){
+  const box=document.getElementById('chatMessages'); if(box) box.scrollTop=box.scrollHeight;
+  // The page refreshes itself when new activity arrives, so keep any half-typed message.
+  const input=document.getElementById('chatInput'); const key='agrivate-draft-{{ conversation.id }}';
+  try{ const saved=sessionStorage.getItem(key); if(saved) input.value=saved; }catch(e){}
+  input.addEventListener('input',()=>{ try{ sessionStorage.setItem(key,input.value); }catch(e){} });
+  input.form.addEventListener('submit',()=>{ try{ sessionStorage.removeItem(key); }catch(e){} });
+})();
+</script>
+{% endblock %}

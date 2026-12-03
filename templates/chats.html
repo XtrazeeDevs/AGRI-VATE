@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title"><span class="eyebrow green">AGRIVATE</span><h1>Messages</h1><p>Communicate with buyers and sellers about products.</p></div>
+<div class="card conversation-list">
+{% if conversations %}
+  {% for c in conversations %}
+    <a class="conversation" href="{{ url_for('chat', conversation_id=c.id) }}">
+      <div class="avatar">💬</div><div class="conversation-main"><strong>{{ c.seller_name if c.buyer_id == user.id else c.buyer_name }}</strong><span>{{ c.product_name or 'Agrivate conversation' }}</span><small>{{ c.last_message or 'No messages yet.' }}</small></div>{% if c.unread %}<span class="unread-dot">{{ c.unread }}</span>{% endif %}
+    </a>
+  {% endfor %}
+{% else %}<div class="empty"><div class="empty-icon">💬</div><p>No conversations yet.</p><a class="btn" href="{{ url_for('shop') }}">Browse products</a></div>{% endif %}
+</div>
+{% endblock %}

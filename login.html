@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import password_field %}
+{% block content %}
+<div class="auth-card card">
+  <div class="page-title"><span class="eyebrow green">AGRIVATE</span><h1>Welcome back</h1><p>Log in to buy, sell, manage listings, and process orders.</p></div>
+  <form method="post">
+    <input type="hidden" name="next" value="{{ request.args.get('next','') }}">
+    <label>Email</label><input class="input" type="email" name="email" autocomplete="email" autocapitalize="none" required>
+    <label>Password</label>{{ password_field() }}
+    <button class="btn full-mobile">Log in</button>
+  </form>
+  <p class="muted">Don't have an account? <a href="{{ url_for('register') }}">Create one</a>.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="market-banner">
+  <div class="banner-copy">
+    <span class="eyebrow">AGRIVATE AGRICULTURE MARKETPLACE</span>
+    <h1>Grow your farm. <span>Grow your market.</span></h1>
+    <p>Find crops, livestock, seeds, meat, and animal produce from local sellers.</p>
+    <div class="banner-actions">
+      <a class="btn white" href="#products">Shop now</a>
+      <a class="btn outline-white" href="{{ url_for('sell') }}">Sell on AGRIVATE</a>
+    </div>
+  </div>
+  <div class="farm-illustration" aria-hidden="true">
+    <div class="sun">☀</div>
+    <div class="hill hill-one"></div>
+    <div class="hill hill-two"></div>
+    <div class="crop-row">🌾 🌱 🌾 🌱 🌾</div>
+  </div>
+</section>
+
+<section class="quick-categories">
+  <div class="section-heading">
+    <h2>Shop by category</h2>
+    <a href="{{ url_for('shop') }}">See all</a>
+  </div>
+  <div class="category-cards">
+    {% set icons = {'Crops':'🌾','Livestock':'🐄','Seeds':'🌱','Meat':'🥩','Animal Produce':'🥚','Other':'📦'} %}
+    {% for c in categories %}
+      <a class="category-card" href="{{ url_for('shop', cat=c) }}">
+        <div class="category-icon">{{ icons.get(c, '🌿') }}</div>
+        <span>{{ c }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="products" class="product-section">
+  <div class="section-heading">
+    <div>
+      <h2>{% if q %}Search results for “{{ q }}”{% else %}Fresh finds{% endif %}</h2>
+      <p class="section-subtitle">Quality products from local sellers.</p>
+    </div>
+    {% if request.args.get('cat') %}<a href="{{ url_for('shop') }}">Clear category</a>{% endif %}
+  </div>
+
+  {% if products %}
+  <div class="product-grid">
+    {% for p in products %}
+    <article class="product-card">
+      <a class="product-image" href="{{ url_for('product_detail', product_id=p.id) }}">
+        {% if p.photo %}
+          <img src="{{ url_for('uploaded_file', filename=p.photo) }}" alt="{{ p.name }}">
+        {% else %}
+          <div class="no-photo"><span>{{ '🌾' if p.category == 'Crops' else '🐄' if p.category == 'Livestock' else '🌱' }}</span><small>No photo</small></div>
+        {% endif %}
+      </a>
+      <div class="product-info">
+        <div class="product-tags"><span>{{ p.category }}</span><span class="verified">AGRIVATE</span></div>
+        <h3><a class="product-title-link" href="{{ url_for('product_detail', product_id=p.id) }}">{{ p.name }}</a></h3>
+        <p class="product-desc">{{ p.description or 'Product available from a community seller.' }}</p>
+        <div class="product-meta"><span class="price">₱{{ "%.2f"|format(p.price) }}</span><span class="{{ "sold-out" if p.stock <= 0 else "" }}">{% if p.stock <= 0 %}Sold out{% else %}{{ p.stock }} available{% endif %}</span></div>
+        <div class="seller-line">Seller: <a href="{{ url_for('profile', user_id=p.seller_id) }}">{{ p.seller }}</a></div>
+        <div class="product-actions">
+          {% if user and user.id == p.seller_id %}<a class="btn light add-btn" href="{{ url_for('edit_product', product_id=p.id) }}">Your listing · Edit</a>{% elif p.stock > 0 %}<form method="post" action="{{ url_for('add_cart', product_id=p.id) }}"><button class="btn add-btn">Add to cart</button></form>{% else %}<button class="btn soldout-btn" disabled>Sold out</button>{% endif %}
+          {% if user and user.id != p.seller_id %}<a class="btn light chat-btn" href="{{ url_for('start_chat', seller_id=p.seller_id, product_id=p.id) }}">Chat seller</a>{% endif %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🌱</div>
+    <h3>No products found</h3>
+    <p>Try another search or choose a different category.</p>
+    <a class="btn" href="{{ url_for('shop') }}">Browse all products</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

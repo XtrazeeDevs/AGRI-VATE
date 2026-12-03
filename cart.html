@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title"><span class="eyebrow green">AGRIVATE</span><h1>Shopping cart</h1><p>Review your products before checkout.</p></div>
+<div class="card">
+{% if items %}
+<div class="table-wrap">
+<table class="table">
+<tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr>
+{% for item in items %}
+<tr>
+  <td><a href="{{ url_for('product_detail', product_id=item.product.id) }}">{{ item.product.name }}</a>{% if item.is_owner %}<br><small class="soldout-text">This is your listing. You cannot buy it.</small>{% endif %}</td>
+  <td>₱{{ "%.2f"|format(item.product.price) }}</td>
+  <td>
+    <form class="inline-form" method="post" action="{{ url_for('update_cart', product_id=item.product.id) }}">
+      <input class="input qty" type="number" min="0" max="{{ item.product.stock }}" name="qty" value="{{ item.qty }}">
+      <button class="btn light">Update</button>
+    </form>
+  </td>
+  <td>₱{{ "%.2f"|format(item.line) }}{% if item.insufficient %}<br><small class="soldout-text">Only {{ item.available }} available</small>{% endif %}</td>
+  <td>
+    <form method="post" action="{{ url_for('remove_cart', product_id=item.product.id) }}">
+      <button class="btn red">Remove</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</table>
+</div>
+<h2 class="cart-total">Total: ₱{{ "%.2f"|format(total) }}</h2>
+<a class="btn full-mobile" href="{{ url_for('checkout') }}">Proceed to checkout</a>
+{% else %}
+<div class="empty-icon">🛒</div><p>Your cart is empty.</p>
+<a class="btn" href="{{ url_for('shop') }}">Browse products</a>
+{% endif %}
+</div>
+{% endblock %}
